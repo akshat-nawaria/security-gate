@@ -1,0 +1,90 @@
+{
+  "source": "OWASP/NodeGoat",
+  "ref": "c5cb68a7084e4ae7dcc60e6a98768720a81841e8",
+  "labelled_from": "app/routes/index.js, app/routes/session.js, app/routes/tutorial.js, server.js (read by hand, 9 Dec)",
+  "notes": "GET / is login: displayWelcomePage redirects to /login without req.session.userId. /benefits is login-only: the isAdmin fix is commented out (index.js 58-59), NodeGoat's documented A7 bug.",
+  "routes": {
+    "GET /": "login",
+    "GET /login": "none",
+    "POST /login": "none",
+    "GET /signup": "none",
+    "POST /signup": "none",
+    "GET /logout": "none",
+    "GET /dashboard": "login",
+    "GET /profile": "login",
+    "POST /profile": "login",
+    "GET /contributions": "login",
+    "POST /contributions": "login",
+    "GET /benefits": "login",
+    "POST /benefits": "login",
+    "GET /allocations/:userId": "login",
+    "GET /memos": "login",
+    "POST /memos": "login",
+    "GET /learn": "login",
+    "GET /research": "login",
+    "GET /tutorial/": "none",
+    "GET /tutorial/{page}": "none"
+  },
+  "must_flag": {
+    "routes.admin_without_role": [
+      "GET /benefits",
+      "POST /benefits"
+    ],
+    "access.idor": [
+      "GET /allocations/:userId"
+    ],
+    "injection.code": [
+      "POST /contributions"
+    ],
+    "injection.nosql": [
+      "GET /allocations/:userId"
+    ],
+    "injection.ssrf": [
+      "GET /research"
+    ],
+    "injection.redirect": [
+      "GET /learn"
+    ]
+  },
+  "must_not_flag": [
+    "routes.no_auth",
+    "routes.unverified_token",
+    "injection.command",
+    "injection.sql",
+    "injection.xxe",
+    "auth.weak_password_hash",
+    "auth.jwt_weak_secret",
+    "auth.jwt_algorithm",
+    "auth.password_in_logs",
+    "config.cors",
+    "config.debug_mode",
+    "config.exposed_files",
+    "config.directory_listing"
+  ],
+  "access_notes": "IDOR (Feature 6): A4 Insecure DOR, allocations.js takes userId from req.params (fix commented out).",
+  "injection_notes": "Injection (Feature 7), labels from NodeGoat's tutorial: A1 server-side JS injection (contributions eval), A1 NoSQL injection ($where in allocations-dao.js:78, through the DAO's callback helper), SSRF (research needle.get), A10 unvalidated redirect (learn). Also flagged: POST /login -> usersDAO.validateLogin findOne({ userName }) takes the body value as-is (operator injection), not in the tutorial.",
+  "must_flag_files": {
+    "auth.plaintext_password": [
+      "app/data/user-dao.js"
+    ],
+    "auth.session_fixation": [
+      "app/routes/session.js"
+    ],
+    "auth.cookie_flags": [
+      "server.js"
+    ],
+    "auth.csrf": [
+      "server.js"
+    ],
+    "config.security_headers": [
+      "server.js"
+    ]
+  },
+  "auth_notes": "Login & session (Feature 8), labels from NodeGoat's own fix comments and tutorial: A2-1 passwords stored as received (user-dao.js:25, bcrypt fix commented out), A2 session not regenerated at login (session.js:116), session cookie without secure (server.js:78, cookie options commented out), A8 CSRF (csurf commented out). Comments are not code: the commented-out fixes don't count.",
+  "must_not_flag_files": {
+    "config.dockerfile": [
+      "Dockerfile"
+    ]
+  },
+  "config_notes": "Configuration (Feature 9): A5 Security Misconfiguration: helmet, x-powered-by and the other header fixes are all inside a comment block in server.js (comments are not code) -> security headers missing. The Dockerfile ends with USER node: not root."
+}

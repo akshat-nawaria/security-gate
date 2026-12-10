@@ -1,0 +1,14 @@
+version: 1
+fail_on: high
+rules:
+  config.security_headers: { disabled: true }
+  injection.redirect: { severity: high }
+ignore_path: ["scripts/**"]
+accept:
+  - rule: config.dockerfile
+    path: Dockerfile
+    reason: "Runs in a gVisor sandbox, tracked in SEC-142"
+    expires: 2099-12-31
+  - rule: config.cors
+    reason: "Partner widget needs it until the January release"
+    expires: 2026-12-01

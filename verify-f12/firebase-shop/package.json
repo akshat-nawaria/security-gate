@@ -1,0 +1,1 @@
+{ "name": "fire-shop", "private": true, "dependencies": { "firebase": "11.3.1", "react": "19.2.1" } }

@@ -1,0 +1,3 @@
+# start.sh and the Dockerfile run inside Linux: keep Linux line endings even on Windows
+*.sh text eol=lf
+Dockerfile text eol=lf

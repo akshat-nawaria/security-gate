@@ -1,0 +1,9 @@
+{
+  "name": "projects-app",
+  "dependencies": {
+    "next": "16.0.3",
+    "react": "19.2.0",
+    "@clerk/nextjs": "6.35.0",
+    "svix": "1.40.0"
+  }
+}

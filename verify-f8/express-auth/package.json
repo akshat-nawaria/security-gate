@@ -1,0 +1,11 @@
+{
+  "name": "express-auth",
+  "private": true,
+  "dependencies": {
+    "express": "4.21.2",
+    "express-session": "1.18.1",
+    "express-rate-limit": "7.4.1",
+    "jsonwebtoken": "9.0.2",
+    "mongoose": "8.9.0"
+  }
+}

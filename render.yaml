@@ -1,0 +1,19 @@
+# Render Blueprint: one web service built from the Dockerfile at the repository root.
+# Secrets are never written here: GITHUB_TOKEN and ANTHROPIC_API_KEY are typed into Render's dashboard
+# ("sync: false" makes Render ask for them when the Blueprint is first applied; both are optional).
+services:
+  - type: web
+    name: security-gate
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: TRUST_PROXY_HOPS      # Render's load balancer adds one X-Forwarded-For hop
+        value: "1"
+      - key: GITHUB_TOKEN          # optional: raises GitHub's download rate limit (a token with no scopes is enough)
+        sync: false
+      - key: ANTHROPIC_API_KEY     # optional: turns on the AI explanations (Feature 13)
+        sync: false

@@ -1,0 +1,27 @@
+# Only scanner/ and vulncart/ go into the image. Everything else stays out.
+*
+!scanner/pyproject.toml
+!scanner/uv.lock
+!scanner/README.md
+!scanner/src/
+!scanner/web-ui/
+!vulncart/
+!start.sh
+
+# never ship these, even inside the allowed folders
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
+**/node_modules
+**/.venv
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+scanner/src/scanner/web/static
+
+# ...except VulnCart's planted .env files: finding them is part of the demo (all values are made up)
+!vulncart/v1/backend/.env.production
+!vulncart/v1/frontend/.env
+!vulncart/v2/backend/.env.example
+!vulncart/v2/frontend/.env.example

@@ -1,0 +1,106 @@
+[project]
+name = "scanner"
+version = "0.4.0"
+description = "Security gate for AI-built apps (product name TBD). Features 1-3: ingestion, secrets, dependencies."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "pydantic>=2.9",
+    "httpx>=0.28",
+    "typer>=0.15",
+    "packaging>=24",
+    "pyyaml>=6.0",
+    "tree-sitter>=0.25",
+    "tree-sitter-javascript>=0.23",
+    "tree-sitter-typescript>=0.23",
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "python-multipart>=0.0.18",
+    "anthropic>=1.0",
+]
+
+[project.scripts]
+scanner = "scanner.cli.main:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "import-linter>=2.1",
+    "types-pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scanner"]
+# the built web UI is git-ignored (it is generated), but it must still go into the wheel
+artifacts = ["src/scanner/web/static/**"]
+
+# ---------------------------------------------------------------- tests
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: talks to real services: github.com, api.osv.dev, npm, PyPI (run with: pytest -m network)"]
+addopts = "-m 'not network'"
+
+# ---------------------------------------------------------------- lint
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B", "E501"]  # test data lines (lockfiles, tokens) are long by nature
+"src/scanner/cli/**" = ["B008"]  # typer.Option in defaults is the library's idiom
+
+# ---------------------------------------------------------------- types
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["src/scanner"]
+
+# ---------------------------------------------------------------- architecture rule
+# The engine decides WHAT to keep and HOW to label it. It must never touch the network,
+# spawn processes or depend on the I/O layer: that keeps it deterministic and safe to sandbox.
+[tool.importlinter]
+root_package = "scanner"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "engine is pure (no network, no processes, no I/O layer)"
+type = "forbidden"
+source_modules = ["scanner.engine"]
+forbidden_modules = ["scanner.ingest", "scanner.cli", "scanner.runner", "scanner.intel", "httpx", "subprocess",
+                     "socket", "ssl", "urllib", "http", "concurrent", "multiprocessing"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "report formats are pure (no network, processes or I/O layer)"
+type = "forbidden"
+source_modules = ["scanner.report"]
+forbidden_modules = ["scanner.ingest", "scanner.cli", "scanner.runner", "scanner.intel", "scanner.web", "httpx",
+                     "subprocess", "socket", "ssl", "http"]
+
+[[tool.importlinter.contracts]]
+name = "the engine never reaches the website"
+type = "forbidden"
+source_modules = ["scanner.engine", "scanner.shared", "scanner.report", "scanner.runner", "scanner.cli"]
+forbidden_modules = ["scanner.web", "fastapi", "starlette", "uvicorn"]
+
+[[tool.importlinter.contracts]]
+name = "shared models depend on nothing of ours"
+type = "forbidden"
+source_modules = ["scanner.shared"]
+forbidden_modules = ["scanner.engine", "scanner.ingest", "scanner.cli", "scanner.runner", "scanner.intel"]
+
+[[tool.importlinter.contracts]]
+name = "network intel is a leaf (no CLI, runner or ingestion)"
+type = "forbidden"
+source_modules = ["scanner.intel"]
+forbidden_modules = ["scanner.cli", "scanner.runner", "scanner.ingest"]

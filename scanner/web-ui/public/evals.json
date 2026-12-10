@@ -1,0 +1,154 @@
+{
+ "generated_at": "2026-12-10 09:03 UTC",
+ "version": "0.4.0",
+ "summary": {
+  "answer_key_routes": 240,
+  "answer_key_correct": 239,
+  "fresh_apps": 6,
+  "fresh_apps_matching": 6,
+  "vulncart_matching": 2,
+  "vulncart": 2
+ },
+ "answer_keys": [
+  {
+   "repo": "fastapi/full-stack-fastapi-template",
+   "ref": "a79cf1cd4c4b",
+   "routes": 23,
+   "correct": 23,
+   "misses": []
+  },
+  {
+   "repo": "juice-shop/juice-shop",
+   "ref": "9fdb1f8f09d1",
+   "routes": 44,
+   "correct": 44,
+   "misses": []
+  },
+  {
+   "repo": "vercel/chatbot",
+   "ref": "a8989b522fa3",
+   "routes": 28,
+   "correct": 28,
+   "misses": []
+  },
+  {
+   "repo": "kOaDT/oss-oopssec-store",
+   "ref": "10946a646da7",
+   "routes": 85,
+   "correct": 84,
+   "misses": [
+    "GET /api/admin/diag: labelled api_key, scanner said none"
+   ]
+  },
+  {
+   "repo": "vercel/nextjs-subscription-payments",
+   "ref": "bdd0813206e4",
+   "routes": 18,
+   "correct": 18,
+   "misses": []
+  },
+  {
+   "repo": "shadcn-ui/taxonomy",
+   "ref": "298a8857c712",
+   "routes": 22,
+   "correct": 22,
+   "misses": []
+  },
+  {
+   "repo": "OWASP/NodeGoat",
+   "ref": "c5cb68a7084e",
+   "routes": 20,
+   "correct": 20,
+   "misses": []
+  }
+ ],
+ "fresh_apps": [
+  {
+   "app": "verify-f12/next-supabase-rls",
+   "checks": [
+    "database"
+   ],
+   "expected": 5,
+   "found": 5,
+   "match": true,
+   "missed": [],
+   "extra": []
+  },
+  {
+   "app": "verify-f12/firebase-shop",
+   "checks": [
+    "database"
+   ],
+   "expected": 5,
+   "found": 5,
+   "match": true,
+   "missed": [],
+   "extra": []
+  },
+  {
+   "app": "verify-f12/firebase-safe",
+   "checks": [
+    "database"
+   ],
+   "expected": 0,
+   "found": 0,
+   "match": true,
+   "missed": [],
+   "extra": []
+  },
+  {
+   "app": "verify-f12/express-postgres",
+   "checks": [
+    "database"
+   ],
+   "expected": 0,
+   "found": 0,
+   "match": true,
+   "missed": [],
+   "extra": []
+  },
+  {
+   "app": "verify-f13/fastapi-ai",
+   "checks": [
+    "ai"
+   ],
+   "expected": 5,
+   "found": 5,
+   "match": true,
+   "missed": [],
+   "extra": []
+  },
+  {
+   "app": "verify-f13/next-ai-chat",
+   "checks": [
+    "ai"
+   ],
+   "expected": 8,
+   "found": 8,
+   "match": true,
+   "missed": [],
+   "extra": []
+  }
+ ],
+ "vulncart": [
+  {
+   "app": "vulncart/v1",
+   "expected_verdict": "block",
+   "verdict": "block",
+   "expected_blocking": 18,
+   "blocking": 18,
+   "findings": 24,
+   "match": true
+  },
+  {
+   "app": "vulncart/v2",
+   "expected_verdict": "pass",
+   "verdict": "pass",
+   "expected_blocking": 0,
+   "blocking": 0,
+   "findings": 1,
+   "match": true
+  }
+ ],
+ "seconds": 6.3
+}

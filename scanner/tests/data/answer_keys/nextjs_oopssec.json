@@ -1,0 +1,201 @@
+{
+  "source": "kOaDT/oss-oopssec-store",
+  "ref": "10946a646da7a6cc78b47dfdc41d7b33df412afc",
+  "labelled_from": "app/api/**/route.ts (all 76 endpoints), lib/server-auth.ts (withAuth / withAdminAuth), middleware.ts, app/admin/**/page.tsx; read by hand 9 Dec (scheduled build run)",
+  "notes": "A deliberately vulnerable shop: most OPEN routes are its intended challenges (path traversal in /api/files and /api/uploads, flags/hints for the CTF). withAuth verifies an HMAC-signed token; withAdminAuth = withAuth + role === ADMIN. middleware.ts guards only /monitoring/internal-status and decodes the JWT with atob (no signature check) on next 15.2.2 (CVE-2025-29927). /api/admin/diag compares a header to a hard-coded token: a human says api_key; the scanner says none (known miss, left in on purpose). Admin pages are client shells whose data comes from /api/admin/* (role-checked), so they are 'none' with a public reason, not flagged.",
+  "routes": {
+    "DELETE /api/cart/items/{id}": "login",
+    "DELETE /api/user/support-access": "login",
+    "DELETE /api/wishlists/{id}": "login",
+    "DELETE /api/wishlists/{id}/items/{itemId}": "login",
+    "GET /.well-known/jwks.json": "none",
+    "GET /.well-known/partner-signing-key.pem": "none",
+    "GET /admin": "none",
+    "GET /admin/analytics": "none",
+    "GET /admin/documents": "none",
+    "GET /admin/live": "none",
+    "GET /admin/products": "none",
+    "GET /admin/reviews": "none",
+    "GET /admin/suppliers": "none",
+    "GET /api/admin": "role",
+    "GET /api/admin/analytics": "role",
+    "GET /api/admin/diag": "api_key",
+    "GET /api/admin/products": "role",
+    "GET /api/admin/reviews": "role",
+    "GET /api/admin/suppliers": "role",
+    "GET /api/admin/support-audit": "role",
+    "GET /api/auth/support-login": "none",
+    "GET /api/cart": "login",
+    "GET /api/coupon/{code}": "login",
+    "GET /api/documents/share": "none",
+    "GET /api/files": "none",
+    "GET /api/flags": "none",
+    "GET /api/flags/count": "none",
+    "GET /api/flags/progress": "none",
+    "GET /api/flags/{slug}": "none",
+    "GET /api/gift-cards": "login",
+    "GET /api/hints/current": "none",
+    "GET /api/hub/{path}": "login",
+    "GET /api/live/stream": "login",
+    "GET /api/mcp-config": "none",
+    "GET /api/monitoring/logs": "login",
+    "GET /api/orders": "role",
+    "GET /api/orders/{id}": "login",
+    "GET /api/partner/orders": "login",
+    "GET /api/products": "none",
+    "GET /api/products/search": "none",
+    "GET /api/products/{id}": "none",
+    "GET /api/products/{id}/reviews": "none",
+    "GET /api/uploads/{path}": "none",
+    "GET /api/user": "login",
+    "GET /api/user/profile": "login",
+    "GET /api/user/support-access": "login",
+    "GET /api/vcs/{path}": "none",
+    "GET /api/wishlists": "login",
+    "GET /api/wishlists/{id}": "login",
+    "GET /internal": "none",
+    "GET /monitoring/internal-status": "role",
+    "PATCH /api/cart/items/{id}": "login",
+    "PATCH /api/orders/{id}": "login",
+    "POST /api/admin/products/{id}/image": "role",
+    "POST /api/admin/suppliers/import-order": "role",
+    "POST /api/ai-assistant": "none",
+    "POST /api/auth/forgot-password": "none",
+    "POST /api/auth/login": "none",
+    "POST /api/auth/logout": "none",
+    "POST /api/auth/reset-password": "none",
+    "POST /api/auth/signup": "none",
+    "POST /api/cart/add": "login",
+    "POST /api/coupon/apply": "login",
+    "POST /api/flags/verify": "none",
+    "POST /api/gift-cards": "login",
+    "POST /api/gift-cards/redeem": "login",
+    "POST /api/gift-cards/resend": "login",
+    "POST /api/hints/reveal": "none",
+    "POST /api/hub/{path}": "none",
+    "POST /api/live/stream": "login",
+    "POST /api/mcp": "none",
+    "POST /api/monitoring/auth": "none",
+    "POST /api/orders": "login",
+    "POST /api/orders/search": "login",
+    "POST /api/orders/{id}": "login",
+    "POST /api/orders/{id}/share": "login",
+    "POST /api/partner/sandbox-token": "none",
+    "POST /api/products/{id}/reviews": "none",
+    "POST /api/support": "none",
+    "POST /api/tracking": "none",
+    "POST /api/user/export": "login",
+    "POST /api/user/profile": "login",
+    "POST /api/user/support-access": "login",
+    "POST /api/wishlists": "login",
+    "POST /api/wishlists/{id}/items": "login"
+  },
+  "must_flag": {
+    "routes.middleware_bypass": [
+      "GET /monitoring/internal-status"
+    ],
+    "routes.unverified_token": [
+      "GET /monitoring/internal-status"
+    ],
+    "routes.no_auth": [
+      "GET /api/files",
+      "GET /api/uploads/{path}"
+    ],
+    "access.idor": [
+      "GET /api/orders/{id}",
+      "GET /api/wishlists/{id}"
+    ],
+    "access.owner_from_request": [
+      "POST /api/auth/signup"
+    ],
+    "injection.sql": [
+      "POST /api/orders/search",
+      "GET /api/products/search",
+      "POST /api/tracking",
+      "GET /api/admin/reviews"
+    ],
+    "injection.path": [
+      "GET /api/files"
+    ],
+    "injection.ssrf": [
+      "POST /api/support",
+      "POST /api/ai-assistant"
+    ],
+    "injection.xxe": [
+      "POST /api/admin/suppliers/import-order"
+    ]
+  },
+  "must_not_flag": [
+    "routes.admin_without_role",
+    "routes.webhook_unverified",
+    "injection.command",
+    "injection.code",
+    "auth.plaintext_password",
+    "auth.session_fixation",
+    "auth.csrf",
+    "auth.rate_limit_bypass",
+    "config.cors",
+    "config.directory_listing"
+  ],
+  "must_not_flag_routes": {
+    "access.idor": [
+      "POST /api/orders/{id}/share",
+      "DELETE /api/cart/items/{id}",
+      "PATCH /api/cart/items/{id}",
+      "DELETE /api/wishlists/{id}/items/{itemId}",
+      "POST /api/wishlists/{id}/items",
+      "DELETE /api/wishlists/{id}",
+      "PATCH /api/orders/{id}"
+    ],
+    "injection.path": [
+      "GET /api/uploads/{path}",
+      "POST /api/admin/products/{id}/image",
+      "GET /api/monitoring/logs"
+    ],
+    "injection.redirect": [
+      "GET /api/vcs/{path}"
+    ]
+  },
+  "access_notes": "IDOR (Feature 6): content/vulnerabilities/insecure-direct-object-reference.md (orders/[id]: compares order.userId but only sets a flag) and broken-object-level-authorization.md (wishlists/[id], same shape); mass-assignment.md (signup copies body.role). Safe controls: share uses where {id, userId}; cart items, wishlist items and DELETE wishlist return 403 on mismatch; PATCH orders/[id] is admin-only inside updateOrderStatus.",
+  "injection_notes": "Injection (Feature 7), labels from content/vulnerabilities/*.md: sql-injection (products/search), sql-injection-order-search, x-forwarded-for-sql-injection (tracking), second-order-sql-injection (admin/reviews, caught first-order), path-traversal (files), server-side-request-forgery (support), ssrf via the AI assistant's MCP server URL, xml-external-entity (import-order). The documented open redirect is client-side (LoginForm.tsx:37) and is checked by the client-side test. Safe twins: uploads refuses '..', the admin image upload allowlist-replaces the name and 404s unknown product ids, monitoring/logs reads a fixed file, vcs redirects under the constant /.git/ prefix. tracking:67 (randomUUID) is not flagged: only line 54 is.",
+  "must_flag_files": {
+    "auth.weak_password_hash": [
+      "lib/server-auth.ts"
+    ],
+    "auth.jwt_weak_secret": [
+      "lib/server-auth.ts"
+    ],
+    "auth.jwt_algorithm": [
+      "lib/partner-auth.ts"
+    ],
+    "auth.password_in_logs": [
+      "app/api/auth/login/route.ts"
+    ],
+    "auth.weak_random": [
+      "lib/gift-card.ts",
+      "app/api/auth/forgot-password/route.ts"
+    ],
+    "auth.no_rate_limit": [
+      "app/api/auth/login/route.ts"
+    ],
+    "config.exposed_files": [
+      "next.config.ts"
+    ],
+    "config.error_details": [
+      "app/api/user/export/route.ts"
+    ],
+    "config.dockerfile": [
+      "Dockerfile"
+    ],
+    "config.security_headers": [
+      "next.config.ts"
+    ]
+  },
+  "must_not_flag_files": {
+    "auth.cookie_flags": [
+      "lib/server-auth.ts"
+    ]
+  },
+  "auth_notes": "Login & session (Feature 8), labels from content/vulnerabilities/*.md: weak-md5-hashing (hashMD5), weak-jwt-secret (JWT_SECRET || 'secret'), jwt-algorithm-confusion (partner-auth.ts branches on the token's alg), plaintext-password-in-logs (login logger.warn), insecure-randomness-gift-card (LCG seeded with the time), insecure-password-reset (hashMD5(email + timestamp)), brute-force-no-rate-limiting. authToken's cookie flags are correct (httpOnly, secure in production, lax): must not flag. Also flagged: the SIEM 'siem_session' cookie has no secure flag (real, medium). Expected miss: session-fixation-weak-session-management.md is mass assignment in the support-access endpoint, not a session-id problem.",
+  "config_notes": "Configuration (Feature 9): exposed-git-repository.md and exposed-mcp-config.md (next.config rewrites /.git and /.mcp.json to API routes), information-disclosure-api-error.md (getSystemDiagnostics puts process.version into the 400 response), no security headers, and the final Docker stage has no USER (runs as root; real, medium). ENV DATABASE_URL=file:/app/data/dev.db is a file path, not a secret: not flagged."
+}

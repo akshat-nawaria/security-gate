@@ -1,0 +1,8 @@
+{
+  "name": "next-config",
+  "private": true,
+  "dependencies": {
+    "next": "15.3.2",
+    "react": "19.0.0"
+  }
+}

@@ -1,0 +1,35 @@
+# personal files and working notes (not part of the project)
+*.jpeg
+*.jpg
+*.png
+
+# Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.import_linter_cache/
+*.egg-info/
+dist/
+build/
+
+# web UI: dependencies and the generated build (the Dockerfile rebuilds it)
+node_modules/
+scanner/src/scanner/web/static/
+
+# local data
+*.db
+.env
+.env.*
+!.env.example
+# ...except VulnCart's planted .env files: finding them is part of the demo (all values are made up)
+!vulncart/v1/backend/.env.production
+!vulncart/v1/frontend/.env
+
+# last deployed version that passed the live test (rollback source)
+.known-good/
+
+# local editor / assistant settings
+.claude/

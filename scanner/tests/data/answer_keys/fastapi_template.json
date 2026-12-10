@@ -1,0 +1,81 @@
+{
+  "source": "fastapi/full-stack-fastapi-template",
+  "ref": "a79cf1cd4c4b3884b24a9361844726736ae423fb",
+  "labelled_from": "backend/app/api/deps.py, backend/app/api/routes/*.py, backend/app/api/main.py, backend/app/main.py (read by hand)",
+  "notes": "role = depends on get_current_active_superuser (403 unless is_superuser) or checks is_superuser in the handler. DELETE /users/me REJECTS superusers, so it is login, not role. /private/users is only mounted when ENVIRONMENT == 'local'.",
+  "routes": {
+    "POST /api/v1/login/access-token": "none",
+    "POST /api/v1/login/test-token": "login",
+    "POST /api/v1/password-recovery/{email}": "none",
+    "POST /api/v1/reset-password/": "none",
+    "POST /api/v1/password-recovery-html-content/{email}": "role",
+    "GET /api/v1/users/": "role",
+    "POST /api/v1/users/": "role",
+    "PATCH /api/v1/users/me": "login",
+    "PATCH /api/v1/users/me/password": "login",
+    "GET /api/v1/users/me": "login",
+    "DELETE /api/v1/users/me": "login",
+    "POST /api/v1/users/signup": "none",
+    "GET /api/v1/users/{user_id}": "role",
+    "PATCH /api/v1/users/{user_id}": "role",
+    "DELETE /api/v1/users/{user_id}": "role",
+    "POST /api/v1/utils/test-email/": "role",
+    "GET /api/v1/utils/health-check/": "none",
+    "GET /api/v1/items/": "login",
+    "GET /api/v1/items/{id}": "login",
+    "POST /api/v1/items/": "login",
+    "PUT /api/v1/items/{id}": "login",
+    "DELETE /api/v1/items/{id}": "login",
+    "POST /api/v1/private/users/": "none"
+  },
+  "conditional": [
+    "POST /api/v1/private/users/"
+  ],
+  "must_flag": {},
+  "must_not_flag": [
+    "routes.admin_without_role",
+    "routes.unverified_token",
+    "routes.webhook_unverified",
+    "access.idor",
+    "access.idor_list",
+    "access.owner_from_request",
+    "injection.sql",
+    "injection.nosql",
+    "injection.command",
+    "injection.code",
+    "injection.path",
+    "injection.ssrf",
+    "injection.redirect",
+    "injection.xxe",
+    "auth.weak_password_hash",
+    "auth.plaintext_password",
+    "auth.jwt_weak_secret",
+    "auth.jwt_algorithm",
+    "auth.cookie_flags",
+    "auth.session_fixation",
+    "auth.password_in_logs",
+    "auth.weak_random",
+    "auth.rate_limit_bypass",
+    "auth.csrf",
+    "config.cors",
+    "config.debug_mode",
+    "config.error_details",
+    "config.exposed_files",
+    "config.directory_listing",
+    "config.security_headers"
+  ],
+  "no_blocking_findings": true,
+  "injection_notes": "Injection (Feature 7): negative control, zero injection findings expected.",
+  "auth_notes": "Login & session (Feature 8): negative control. Only auth.no_rate_limit may appear (low, needs triage) when the app checks passwords itself with no limiter: the FastAPI template does (users.py password change / login), which ASVS 2.2.1 asks for; chatbot has limiter code (lib/ratelimit.ts) so it stays quiet.",
+  "must_flag_files": {
+    "config.dockerfile": [
+      "backend/Dockerfile"
+    ]
+  },
+  "must_not_flag_files": {
+    "config.dockerfile": [
+      "frontend/Dockerfile.playwright"
+    ]
+  },
+  "config_notes": "Configuration (Feature 9): negative control. CORS lists settings.FRONTEND_HOST (correct). One real issue: backend/Dockerfile's final stage (FROM python:3.14) has no USER, so the API runs as root (medium). The Playwright test image is skipped."
+}
